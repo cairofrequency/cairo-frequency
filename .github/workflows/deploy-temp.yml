@@ -1,0 +1,28 @@
+name: Deploy temp site (Massar)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out temp branch
+        uses: actions/checkout@v4
+        with:
+          ref: temp-deploy-20261202-massar
+      - name: Deploy new site to main
+        run: |
+          cp cairo-frequency-deploy.html /tmp/new-index.html
+          for s in "Wada' El Tayaran" "Massar Egbari" "DgdYPjKGuXG" "TUL8TE" "Amr Diab" "Angham"; do
+            grep -F -q "$s" /tmp/new-index.html || { echo "MISSING: $s"; exit 1; }
+          done
+          echo "All content checks passed"
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          cp /tmp/new-index.html index.html
+          git add index.html
+          git commit -m "Deploy updated site: Massar Egbari - Wada El Tayaran OUT NOW"
+          git push origin main
