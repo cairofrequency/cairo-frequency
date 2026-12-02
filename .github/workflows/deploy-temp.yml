@@ -14,7 +14,7 @@ jobs:
       - name: Deploy new site to main
         run: |
           cp cairo-frequency-deploy.html /tmp/new-index.html
-          for s in "Wada' El Tayaran" "Massar Egbari" "DgdYPjKGuXG" "TUL8TE" "Amr Diab" "Angham"; do
+          for s in "Wada’ El Tayaran" "Massar Egbari" "DgdYPjKGuXG" "TUL8TE" "Amr Diab" "Angham"; do
             grep -F -q "$s" /tmp/new-index.html || { echo "MISSING: $s"; exit 1; }
           done
           echo "All content checks passed"
