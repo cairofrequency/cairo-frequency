@@ -1,0 +1,35 @@
+name: Deploy temp branch site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rename uploaded file and verify content on temp branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin temp-deploy-20261202-nidaa
+          git checkout temp-deploy-20261202-nidaa
+          git mv cairo-frequency-deploy.html index.html
+          git commit -m "Rename uploaded file to index.html for deploy"
+          git push origin temp-deploy-20261202-nidaa
+          for s in "Nedaa Sharara" "DgdeVyHmp2V" "TUL8TE" "Amr Diab" "Angham"; do
+            grep -F -q "$s" index.html || { echo "Missing required string: $s"; exit 1; }
+          done
+          echo "All content checks passed"
+      - name: Deploy to main
+        run: |
+          git checkout main
+          git checkout temp-deploy-20261202-nidaa -- index.html
+          git status --short
+          git commit -m "Deploy updated site: Nedaa Sharara - “Eldonya Bhalha Anta” OUT NOW"
+          git push origin main
