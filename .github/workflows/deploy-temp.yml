@@ -19,7 +19,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin temp-deploy-20261202-zaza
           git checkout temp-deploy-20261202-zaza
-          git mv cairo-frequency-deploy.html index.html
+          git mv -f cairo-frequency-deploy.html index.html
           git commit -m "Rename uploaded file to index.html for deploy"
           git push origin temp-deploy-20261202-zaza
           for s in "Ziad Zaza" "DgdiVvymjaA" "Osool" "Nedaa Sharara" "TUL8TE" "Amr Diab" "Angham"; do
