@@ -1,0 +1,35 @@
+name: Deploy temp file to index
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Copy temp file over index.html
+        run: |
+          git fetch origin temp-deploy-20261202-angham-kuwait
+          git show origin/temp-deploy-20261202-angham-kuwait:cairo-frequency-deploy.html > index.html
+          ls -lh index.html cairo-frequency-deploy.html || true
+          grep -o "Live in Kuwait" index.html | head -1
+          grep -o "Angham" index.html | head -1
+          grep -o "DgdURnDTs2w" index.html | head -1
+          grep -o "TUL8TE" index.html | head -1
+          grep -o "Amr Diab" index.html | head -1
+          grep -o "Omar Kamal" index.html | head -1
+          grep -o "Ramy Ayach" index.html | head -1
+      - name: Commit updated index.html to main
+        run: |
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet && echo "No changes to commit" || git commit -m "Deploy updated site: Angham - Live in Kuwait"
+          git push origin main
