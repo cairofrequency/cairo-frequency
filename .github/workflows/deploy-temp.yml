@@ -1,0 +1,23 @@
+name: Deploy temp branch site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rename uploaded file and verify content
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git mv -f cairo-frequency-deploy.html index.html
+          for s in "Ziad Bourji" "Awal Eyyama" "DgiJSN9pZyW" "Amr Diab" "Assala" "Saint Levant" "Tamer Hosny"; do
+            grep -F -q "$s" index.html || { echo "Missing required string: $s"; exit 1; }
+          done
+          echo "All content checks passed"
+          git commit -m "Deploy updated site: Ziad Bourji - Awal Eyyama"
+          git push origin main
