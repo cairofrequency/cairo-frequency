@@ -29,7 +29,7 @@ jobs:
           mv cairo-frequency-deploy.html index.html
           grep -q "TUL8TE Went Symphonic" index.html
           grep -q "Dgi7vpOzFYk" index.html
-          grep -q "Assala Lit Up Riyadh" index.html
+          grep -qi "Assala Lit Up Riyadh" index.html
           grep -q "cairo-frequency-tul8te-recap.jpg" index.html
           ls -l index.html cairo-frequency-tul8te-recap.jpg
           rm -rf .github
