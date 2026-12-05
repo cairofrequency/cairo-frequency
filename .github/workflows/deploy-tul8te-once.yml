@@ -1,0 +1,48 @@
+name: Deploy TUL8TE once
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify safety checks and deploy
+        run: |
+          set -euo pipefail
+          git fetch origin deploy-tul8te-20261205
+          echo "OLD index.html md5:"
+          md5sum index.html
+          OLD_MD5=$(md5sum index.html | cut -d ' ' -f1)
+          if [ "$OLD_MD5" != "2ae920b9314f5c5776fdc62d3fff15fb" ]; then echo "SAFETY CHECK FAILED: old md5 $OLD_MD5"; exit 1; fi
+          git checkout origin/deploy-tul8te-20261205 -- cairo-frequency-deploy.html cairo-frequency-tul8te-recap.jpg
+          test -s cairo-frequency-deploy.html
+          test -s cairo-frequency-tul8te-recap.jpg
+          echo "NEW deploy file md5:"
+          md5sum cairo-frequency-deploy.html
+          NEW_MD5=$(md5sum cairo-frequency-deploy.html | cut -d ' ' -f1)
+          if [ "$NEW_MD5" != "5cc537be218eeb6413ea36239cdb34e6" ]; then echo "NEW MD5 MISMATCH: $NEW_MD5"; exit 1; fi
+          mv cairo-frequency-deploy.html index.html
+          grep -q "TUL8TE Went Symphonic" index.html
+          grep -q "Dgi7vpOzFYk" index.html
+          grep -q "Assala Lit Up Riyadh" index.html
+          grep -q "cairo-frequency-tul8te-recap.jpg" index.html
+          ls -l index.html cairo-frequency-tul8te-recap.jpg
+          rm -rf .github
+          git add -A
+          echo "STAGED ADDED/MODIFIED:"
+          git diff --cached --name-only --diff-filter=AM
+          CHANGED=$(git diff --cached --name-only --diff-filter=AM | sort)
+          EXPECTED=$(printf "cairo-frequency-tul8te-recap.jpg\nindex.html")
+          if [ "$CHANGED" != "$EXPECTED" ]; then echo "UNEXPECTED STAGED FILES: $CHANGED"; exit 1; fi
+          echo "STAGED DELETED:"
+          git diff --cached --name-only --diff-filter=D
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git commit -m "Deploy TUL8TE symphonic recap (hero + first story)"
+          git push origin HEAD:main
+          echo "DEPLOYED OK"
