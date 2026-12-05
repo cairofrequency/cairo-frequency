@@ -1,0 +1,24 @@
+name: Deploy Ashour update
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out temp branch
+        uses: actions/checkout@v4
+        with:
+          ref: temp-deploy-20261205-ashour
+      - name: Deploy updated site to main
+        run: |
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git checkout temp-deploy-20261205-ashour -- cairo-frequency-deploy.html cairo-frequency-ashour-recap.jpg
+          mv cairo-frequency-deploy.html index.html
+          git add index.html cairo-frequency-ashour-recap.jpg
+          git commit -m "Deploy Tamer Ashour record-night recap (hero + first story)"
+          git push origin main
