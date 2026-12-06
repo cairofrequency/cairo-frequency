@@ -1,0 +1,35 @@
+name: Deploy Elissa and Wael Jassar update
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Safety check - live site must still show Saint Levant hero
+        run: |
+          set -e
+          curl -fsSL --retry 3 https://cairofrequency.github.io/cairo-frequency/ -o /tmp/live-index.html
+          grep -F "Saint Levant Turns Zed Park Into a Sha" /tmp/live-index.html
+          grep -F "DgndV6kzz6B" /tmp/live-index.html
+          echo "Safety check passed: live site still shows the Saint Levant hero."
+      - name: Copy update from temp branch and commit to main
+        run: |
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git fetch origin temp-deploy-20261206-elissa-wael --depth 1
+          git checkout FETCH_HEAD -- cairo-frequency-deploy.html cairo-frequency-elissa-wael-riyadh.jpg
+          test -s cairo-frequency-deploy.html
+          test "$(stat -c%s cairo-frequency-deploy.html)" -gt 100000
+          grep -F "Wael Jassar Share One Riyadh Night" cairo-frequency-deploy.html
+          grep -F "DgnrCsRTJMV" cairo-frequency-deploy.html
+          cp cairo-frequency-deploy.html index.html
+          git add index.html cairo-frequency-elissa-wael-riyadh.jpg
+          git rm --cached cairo-frequency-deploy.html
+          git commit -m "Deploy updated site: Elissa & Wael Jassar in Riyadh"
+          git push origin main
