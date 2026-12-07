@@ -48,6 +48,6 @@ jobs:
           if grep -F "__BAHAA_POST_URL__" cairo-frequency-deploy.html; then echo "Placeholder still present after replacement"; exit 1; fi
           cp cairo-frequency-deploy.html index.html
           git add index.html cairo-frequency-bahaa.jpg
-          git rm --cached cairo-frequency-deploy.html
+          git rm --cached -f cairo-frequency-deploy.html
           git commit -m "Deploy updated site: Ahmed Bahaa Anadol (hero + first story)"
           git push origin main
