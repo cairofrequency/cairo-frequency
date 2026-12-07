@@ -1,0 +1,49 @@
+name: Deploy Shawky update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-temp.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Safety check - live site must still show Elissa & Wael hero
+        run: |
+          set -e
+          curl -fsSL --retry 3 https://cairofrequency.github.io/cairo-frequency/ -o /tmp/live-index.html
+          grep -F "Share One Riyadh Night" /tmp/live-index.html
+          grep -F "DgnrCsRTJMV" /tmp/live-index.html
+          echo "Safety check passed: live site still shows the Elissa & Wael hero."
+
+      - name: Copy update from temp branch and commit to main
+        run: |
+          set -e
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git fetch origin temp-deploy-20261207-shawky --depth 1
+          git checkout FETCH_HEAD -- cairo-frequency-deploy.html cairo-frequency-shawky.jpg
+          test -s cairo-frequency-deploy.html
+          test -s cairo-frequency-shawky.jpg
+          test "$(stat -c %s cairo-frequency-deploy.html)" -gt 100000
+          grep -i -F "mostafa shawky drops" cairo-frequency-deploy.html
+          grep -i -F "tal3a men beit abouha" cairo-frequency-deploy.html
+          grep -i -F "dgqqtmngohy" cairo-frequency-deploy.html
+          if grep -i -F "share one riyadh night" cairo-frequency-deploy.html; then echo "Old Elissa & Wael hero text still present"; exit 1; fi
+          cp cairo-frequency-deploy.html index.html
+          git add index.html cairo-frequency-shawky.jpg
+          git rm --cached cairo-frequency-deploy.html
+          git commit -m "Deploy updated site: Mostafa Shawky Tal3a Men Beit Abouha (hero + first story)"
+          git push origin main
