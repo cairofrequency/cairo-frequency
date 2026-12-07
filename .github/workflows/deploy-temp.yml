@@ -1,0 +1,53 @@
+name: Deploy Bahaa update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-temp.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Safety check - live site must still show Mostafa Shawky hero
+        run: |
+          set -e
+          curl -fsSL --retry 3 https://cairofrequency.github.io/cairo-frequency/ -o /tmp/live-index.html
+          grep -F "Mostafa Shawky" /tmp/live-index.html
+          grep -F "DgqQTMNGOhy" /tmp/live-index.html
+          echo "Safety check passed: live site still shows the Mostafa Shawky hero."
+
+      - name: Copy update from temp branch and commit to main
+        run: |
+          set -e
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git fetch origin temp-deploy-20261207-bahaa --depth 1
+          git checkout FETCH_HEAD -- cairo-frequency-deploy.html cairo-frequency-bahaa.jpg
+          test -s cairo-frequency-deploy.html
+          test -s cairo-frequency-bahaa.jpg
+          test "$(stat -c %s cairo-frequency-deploy.html)" -gt 100000
+          grep -i -F "ahmed bahaa" cairo-frequency-deploy.html
+          grep -i -F "anadol" cairo-frequency-deploy.html
+          grep -F "Ahmed Bahaa Drops Debut Solo EP" cairo-frequency-deploy.html
+          grep -i -F "cairo-frequency-bahaa.jpg" cairo-frequency-deploy.html
+          grep -F "DgqQTMNGOhy" cairo-frequency-deploy.html
+          sed -i 's|__BAHAA_POST_URL__|https://www.instagram.com/p/DgqYxYjmq7i/|g' cairo-frequency-deploy.html
+          grep -F "DgqYxYjmq7i" cairo-frequency-deploy.html
+          if grep -F "__BAHAA_POST_URL__" cairo-frequency-deploy.html; then echo "Placeholder still present after replacement"; exit 1; fi
+          cp cairo-frequency-deploy.html index.html
+          git add index.html cairo-frequency-bahaa.jpg
+          git rm --cached cairo-frequency-deploy.html
+          git commit -m "Deploy updated site: Ahmed Bahaa Anadol (hero + first story)"
+          git push origin main
