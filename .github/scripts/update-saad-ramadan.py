@@ -114,7 +114,9 @@ rep(
 )
 
 # Final checks: Saad is hero + first story, Fadl is still present as a
-# regular story, and nothing else was dropped.
+# regular story, and nothing else was dropped. (The hero headline string
+# "Fadl Shaker — Outstanding Lifetime Achievement Award" is intentionally
+# gone: step 4 replaced it. The Fadl story survives as its h3 + paragraph.)
 assert "Dgva6LRGuV0" in s
 assert s.count("https://www.instagram.com/p/Dgva6LRGuV0/") == 2, "Saad post link should appear twice (story + footer)"
 assert s.count("https://www.instagram.com/p/DgvQEbqTs2e/") == 1, "Fadl post link should appear once (story only)"
@@ -123,7 +125,9 @@ assert s.count("cairo-frequency-fadl-award-post.jpg") == 1, "Fadl image should a
 assert "Saad Ramadan — “Ehna Elrayein” Out Now" in s
 assert "OUT NOW — Saad Ramadan drops new single «Ehna Elrayein»" in s
 assert "<b>OUT NOW</b> — Saad Ramadan drops new single «Ehna Elrayein»" in s
-assert "Fadl Shaker — Outstanding Lifetime Achievement Award" in s
+assert "<b>AWARD</b> — Fadl Shaker honoured with the Outstanding Lifetime Achievement Award" in s
+assert "AWARD — Fadl Shaker honoured with the Outstanding Lifetime Achievement Award" in s
+assert "Fadl Shaker has been honoured" in s
 assert "Takhatitik" in s and "Rana Samaha" in s
 assert s.count('<article class="story feature">') == 2
 p.write_text(s, encoding="utf-8")
