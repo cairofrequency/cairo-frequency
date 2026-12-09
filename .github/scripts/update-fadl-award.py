@@ -1,11 +1,12 @@
 """One-time update: make the Fadl Shaker award the hero + first story.
 
-Reads index.html, applies the exact replacements below (each must match
-exactly once, otherwise the script fails without writing anything),
-then writes index.html back.
+Reads index.html, applies the replacements below (each must match exactly
+once, otherwise the script fails without writing anything), then writes
+index.html back.
 """
 
 import pathlib
+import re
 
 p = pathlib.Path("index.html")
 s = p.read_text(encoding="utf-8")
@@ -18,9 +19,21 @@ def rep(old, new):
     s = s.replace(old, new)
 
 
+def rep_re(pattern, new):
+    global s
+    found = re.findall(pattern, s, flags=re.DOTALL)
+    assert len(found) == 1, "expected exactly 1 regex match, found %d: %s" % (
+        len(found),
+        pattern[:100],
+    )
+    s = re.sub(pattern, lambda m: new, s, count=1, flags=re.DOTALL)
+
+
 # 1. Ticker: first item becomes the Fadl award.
-rep(
-    """<span><b>OUT NOW</b> — Rana Samaha drops new single «Takhatitik»<span class="dot">●</span></span>""",
+# (Regex: the ticker line may use lookalike dash/quote/dot characters,
+# so match on the plain-ASCII anchor text only.)
+rep_re(
+    r"""<span><b>OUT NOW</b>[^<]*Rana Samaha drops new single.*?</span></span>""",
     """<span><b>AWARD</b> — Fadl Shaker honoured with the Outstanding Lifetime Achievement Award at the first Official MENA Millions Awards in Dubai<span class="dot">●</span></span>""",
 )
 
@@ -37,14 +50,14 @@ rep(
 )
 
 # 4. Hero headline.
-rep(
-    """<h2>Rana Samaha — “Takhatitik” Out Now</h2>""",
+rep_re(
+    r"""<h2>Rana Samaha.*?Takhatitik.*?</h2>""",
     """<h2>Fadl Shaker — Outstanding Lifetime Achievement Award</h2>""",
 )
 
 # 5. Hero paragraph.
-rep(
-    """<p><b>Rana Samaha</b> is back with a brand-new single — <b>“Takhatitik”</b> — an emotional song about moving on, leaving the past behind and finding your strength again. Lyrics by <b>Khalifa Bin Bader</b>, music by <b>Waref</b>, arrangement by <b>Ali Abaza</b>, with the official music video out now on her YouTube channel. Out now on YouTube and all streaming platforms.</p>""",
+rep_re(
+    r"""<p><b>Rana Samaha</b> is back with a brand-new single.*?</p>""",
     """<p><b>Fadl Shaker</b> has been honoured with the <b>Outstanding Lifetime Achievement Award</b> at the first <b>Official MENA Millions Awards (IFPI)</b> in Dubai. The award was received on his behalf by <b>Echo Sounds</b> and <b>Warner Music MENA</b> — and reports say Qatar's film committee has reached a preliminary agreement to turn his life story into a feature film.</p>""",
 )
 
