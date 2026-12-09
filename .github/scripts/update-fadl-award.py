@@ -30,27 +30,11 @@ def rep_re(pattern, new):
 
 
 # 1. Ticker: first item becomes the Fadl award.
-# Locate the ticker's Rana item from its plain-ASCII anchor text inside
-# the ticker (<span class="move"> ... hero), then replace the whole
-# <span>...</span> item -- its exact bytes vary (lookalike characters).
-move_i = s.find('<span class="move">')
-assert move_i > 0, "ticker <span class=\"move\"> not found"
-hero_i = s.find('<div class="hero"', move_i)
-assert hero_i > 0, "hero not found"
-anchors = [m.start() for m in re.finditer("Rana Samaha", s[move_i:hero_i])]
-assert len(anchors) == 1, "expected exactly 1 Rana mention in the ticker, found %d" % len(anchors)
-j = move_i + anchors[0]
-print("TICKER CONTEXT:", repr(s[j - 120 : j + 200]))
-item_open = s.rfind("<span", 0, j)
-assert item_open > 0, "ticker item opening <span> not found"
-item_close = s.find("</span></span>", j)
-assert item_close > 0, "ticker item closing </span></span> not found"
-item_end = item_close + len("</span></span>")
-print("TICKER ITEM:", repr(s[item_open:item_end]))
-s = (
-    s[:item_open]
-    + """<span><b>AWARD</b> — Fadl Shaker honoured with the Outstanding Lifetime Achievement Award at the first Official MENA Millions Awards in Dubai<span class="dot">●</span></span>"""
-    + s[item_end:]
+# (Ground truth from the run log: ticker items are bare
+# <b>LABEL</b> -- text<span class="dot">●</span> lines, no outer <span>.)
+rep(
+    """<b>OUT NOW</b> — Rana Samaha drops new single «Takhatitik»<span class="dot">●</span>""",
+    """<b>AWARD</b> — Fadl Shaker honoured with the Outstanding Lifetime Achievement Award at the first Official MENA Millions Awards in Dubai<span class="dot">●</span>""",
 )
 
 # 2. Hero background image.
