@@ -1,0 +1,19 @@
+name: Rename deploy file to index.html
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: temp-deploy-20261209-abu
+      - name: Rename deploy file
+        run: |
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git mv cairo-frequency-deploy.html index.html
+          git commit -m "Rename cairo-frequency-deploy.html to index.html"
+          git push origin temp-deploy-20261209-abu
