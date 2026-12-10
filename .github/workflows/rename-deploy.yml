@@ -1,6 +1,7 @@
 name: Rename deploy file to index.html
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - temp-deploy-20261211-ashour
