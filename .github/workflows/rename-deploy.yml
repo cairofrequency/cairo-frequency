@@ -1,0 +1,21 @@
+name: Rename deploy file to index.html
+
+on:
+  workflow_dispatch:
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+      - name: Rename deploy file to index.html
+        run: |
+          mv cairo-frequency-deploy.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Rename deploy file to index.html" || echo "nothing to commit"
+          git push
