@@ -1,0 +1,26 @@
+name: rename-deploy
+on:
+  push:
+    branches:
+      - temp-deploy-20261210-ramy-fustat
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: temp-deploy-20261210-ramy-fustat
+      - name: Rename deploy file to index.html
+        run: |
+          if [ -f cairo-frequency-deploy.html ]; then
+            mv -f cairo-frequency-deploy.html index.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Rename cairo-frequency-deploy.html to index.html"
+            git push
+          else
+            echo "cairo-frequency-deploy.html not found; nothing to rename."
+          fi
