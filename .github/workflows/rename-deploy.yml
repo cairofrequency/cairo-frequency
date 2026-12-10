@@ -1,0 +1,27 @@
+name: Rename deploy file to index.html
+
+on:
+  push:
+    branches:
+      - temp-deploy-20261210-haggar-eve
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: temp-deploy-20261210-haggar-eve
+      - name: Rename deploy file to index.html
+        run: |
+          if [ -f cairo-frequency-deploy.html ]; then
+            mv cairo-frequency-deploy.html index.html
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Rename cairo-frequency-deploy.html to index.html" || echo "Nothing to commit"
+          git push
