@@ -1,3 +1,4 @@
+# Temporary workflow: rename the uploaded deploy file to index.html
 name: Rename deploy file to index
 on:
   push:
