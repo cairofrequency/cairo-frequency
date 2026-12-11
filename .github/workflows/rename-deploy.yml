@@ -1,6 +1,7 @@
 name: Rename deploy file to index
 on:
   workflow_dispatch:
+  push:
 jobs:
   rename:
     runs-on: ubuntu-latest
