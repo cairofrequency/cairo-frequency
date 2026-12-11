@@ -1,0 +1,27 @@
+name: Rename deploy file to index
+on:
+  push:
+    branches: [temp-deploy-20261211-pascal]
+    paths:
+      - cairo-frequency-deploy.html
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: temp-deploy-20261211-pascal
+      - name: Rename deploy file to index.html
+        run: |
+          mv cairo-frequency-deploy.html index.html
+          ls -l index.html
+      - name: Commit rename
+        run: |
+          git config user.name "cairofrequency"
+          git config user.email "cairofrequency@users.noreply.github.com"
+          git add index.html cairo-frequency-deploy.html
+          git commit -m "Rename cairo-frequency-deploy.html to index.html" || echo "nothing to commit"
+          git push
