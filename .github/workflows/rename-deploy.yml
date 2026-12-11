@@ -1,0 +1,30 @@
+name: Rename deploy file to index
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - cairo-frequency-deploy.html
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Replace index.html with deploy file
+        run: |
+          cp cairo-frequency-deploy.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "No changes to index.html"
+          else
+            git commit -m "Rename cairo-frequency-deploy.html to index.html"
+            git push
+          fi
